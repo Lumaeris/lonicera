@@ -5,9 +5,9 @@ set -xeuo pipefail
 LONICERA_TARGET_IMAGE="${1:-ghcr.io/zirconium-dev/zirconium:latest}"
 LONICERA_INCREMENTAL=1
 LONICERA_SELINUX=0
-
 LONICERA_OUTPUT_NAME="${LONICERA_OUTPUT_NAME:-"output"}"
 DISTRO_UGLYNAME="${LONICERA_DISTRO_UGLYNAME:-"linux"}"
+LONICERA_OUTPUT_ISO_NAME="${LONICERA_OUTPUT_ISO_NAME:-"${DISTRO_UGLYNAME}"}"
 WORKDIR="${LONICERA_WORKDIR:-/tmp/work}"
 LIVE_ROOTFS="${1}"
 OUTDIR="${LONICERA_OUTDIR:-"${2:-/tmp/out}"}"
@@ -58,5 +58,5 @@ xorriso -as mkisofs \
     -e --interval:appended_partition_2:all:: \
     -no-emul-boot \
     -iso-level 3 \
-    -o "${OUTDIR}/${DISTRO_UGLYNAME}.iso" \
+    -o "${OUTDIR}/${LONICERA_OUTPUT_ISO_NAME}.iso" \
     "${ISO_ROOTFS}"
