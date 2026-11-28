@@ -24,9 +24,9 @@ stat "${LIVE_ROOTFS}/usr/bin/bash"
 stat "${LIVE_ROOTFS}/usr/lib/systemd/systemd"
 
 mkdir -p "${ISO_ROOTFS}/LiveOS"
-# sudo mksquashfs "${LIVE_ROOTFS}" "${ISO_ROOTFS}/LiveOS/squashfs.img" -all-root -noappend
+# mksquashfs "${LIVE_ROOTFS}" "${ISO_ROOTFS}/LiveOS/squashfs.img" -all-root -noappend
 # https://fedoraproject.org/wiki/Changes/EROFSforLiveMedia
-mkfs.erofs --quiet --force-uid=0 --force-gid=0 -zlzma,6 -Eall-fragments,fragdedupe=inode -C1048576 "${ISO_ROOTFS}/LiveOS/squashfs.img" "${LIVE_ROOTFS}"
+mkfs.erofs --quiet -T0 -x0 --ignore-mtime --zD=1 --force-uid=0 --force-gid=0 -zlzma,6 -Eall-fragments,fragdedupe=full -C1048576 "${ISO_ROOTFS}/LiveOS/squashfs.img" "${LIVE_ROOTFS}"
 # sudo mkfs.erofs -d0 --quiet --all-root -zlz4hc,6 -Eall-fragments,fragdedupe=inode -C1048576 "${ISO_ROOTFS}"/LiveOS/squashfs.img "${LIVE_ROOTFS}"
 
 install -Dpm0644 "${LIVE_ROOTFS}/usr/lib/systemd/boot/efi/systemd-bootx64.efi" "${EFI_PARTFS}/EFI/BOOT/BOOTX64.EFI"
