@@ -33,16 +33,33 @@ install -Dpm0644 "${LIVE_ROOTFS}/usr/lib/systemd/boot/efi/systemd-boot${TARGET_A
 install -Dpm0644 -t "${EFI_PARTFS}/EFI/systemd/" "${LIVE_ROOTFS}/usr/lib/systemd/boot/efi/systemd-boot"*.efi
 install -Dpm0644 -t "${EFI_PARTFS}/EFI/Linux/${DISTRO_UGLYNAME}/" "${LIVE_ROOTFS}/usr/lib/modules/"*/vmlinuz
 install -Dpm0644 -t "${EFI_PARTFS}/EFI/Linux/${DISTRO_UGLYNAME}/" "${LIVE_ROOTFS}/usr/lib/modules/"*/initramfs.img
+if [ -e "${LIVE_ROOTFS}/usr/lib64/memtest86+/memtest86+x64.efi" ] ; then
+    install -Dpm0644 -t "${EFI_PARTFS}/EFI/memtest86+/" "${LIVE_ROOTFS}/usr/lib64/memtest86+/memtest86+x64.efi"
+fi
 
 mkdir -p "${EFI_PARTFS}/loader/entries"
 echo "type1" | tee "${EFI_PARTFS}/loader/entries.srel"
-tee "${EFI_PARTFS}/loader/entries/test.conf" <<EOF
-title ${DISTRO_UGLYNAME}
+tee "${EFI_PARTFS}/loader/loader.conf" <<EOF
+timeout 0
+default ${DISTRO_UGLYNAME}.conf
+EOF
+tee "${EFI_PARTFS}/loader/entries/${DISTRO_UGLYNAME}.conf" <<EOF
+title Try or Install ${DISTRO_UGLYNAME^}
 version 1
+sort-key 01
 linux /EFI/Linux/${DISTRO_UGLYNAME}/vmlinuz
 initrd /EFI/Linux/${DISTRO_UGLYNAME}/initramfs.img
 options quiet rhgb root=live:CDLABEL=${DISTRO_UGLYNAME}_boot enforcing=0 rd.live.image
 EOF
+if [ -e "${EFI_PARTFS}/EFI/memtest86+/memtest86+x64.efi" ] ; then
+    sed --sandbox -i -e 's/timeout 0/timeout 15/' "${EFI_PARTFS}/loader/loader.conf"
+    tee "${EFI_PARTFS}/loader/entries/memtest86+.conf" <<EOF
+title Memory Test (Memtest86+)
+version 1
+sort-key 02
+efi /EFI/memtest86+/memtest86+x64.efi
+EOF
+fi
 
 truncate -s 300M "${WORKDIR}/uefi.img"
 mkfs.fat -F32 "${WORKDIR}/uefi.img"
